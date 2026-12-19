@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
@@ -13,6 +14,7 @@ using TradeVibe.API.Services;
 using TradeVibe.API.Services.Interfaces;
 using TradeVibe.Data;
 using TradeVibe.Data.Jwt;
+using TradeVibe.Models.Customization;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,9 +37,15 @@ builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
 
 //authontication and authorization
-//builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
-//                                            .AddEntityFrameworkStores<AppDbContext>()
-//                                            .AddDefaultTokenProviders();
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{ 
+    // Configure password rules as needed
+    options.Password.RequireDigit = true;
+    options.Password.RequiredLength = 6;
+    options.User.RequireUniqueEmail = true;
+})
+   .AddEntityFrameworkStores<AppDbContext>()
+   .AddDefaultTokenProviders();
 
 
 builder.Services.AddAuthentication(options =>
@@ -177,16 +185,16 @@ if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 
-    //app.UseSwagger();
+    app.UseSwagger();
 
-    //app.UseSwaggerUI(c =>
-    //{
-    //    c.SwaggerEndpoint("/swagger/v1/swagger.json", "MyAPI");
-    //    c.RoutePrefix = string.Empty;
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "MyAPI");
+        c.RoutePrefix = string.Empty;
 
-    //    c.DisplayOperationId();
-    //    c.DisplayRequestDuration();
-    //});
+        c.DisplayOperationId();
+        c.DisplayRequestDuration();
+    });
 
 }
 else
