@@ -1,13 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace TradeVibe.API.Models;
+﻿namespace TradeVibe.API.Models;
 
 public partial class ProductViewHistory : BaseModel
 {
     public long ViewId { get; set; }
 
-    public int? UserId { get; set; }
+    public string? UserId { get; set; }
 
     public int? ProductId { get; set; }
 

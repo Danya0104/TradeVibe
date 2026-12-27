@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 using TradeVibe.API.Models;
 
 namespace TradeVibe.Models.Customization
@@ -22,7 +21,7 @@ namespace TradeVibe.Models.Customization
 
         [Display(Name = "Role")]
         [Required]
-        public string?   Role { get; set; }
+        public string? Role { get; set; }
 
         [Display(Name = "Is Admin")]
         public bool IsAdmin { get; set; }
@@ -33,9 +32,23 @@ namespace TradeVibe.Models.Customization
         public DateTime? DateUpdated { get; set; }
         public DateTime? DateDeleted { get; set; }
 
-        [InverseProperty("User")]
-        public virtual ICollection<Customer> Customers { get; set; } = new List<Customer>();
-        [InverseProperty("User")]
+        public virtual ICollection<Address> Addresses { get; set; } = new List<Address>();
+
+        public virtual ICollection<Cart> Carts { get; set; } = new List<Cart>();
+
         public virtual ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+
+        public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
+
+        public virtual ICollection<ProductReview> ProductReviews { get; set; } = new List<ProductReview>();
+
+        public virtual ICollection<Return> Returns { get; set; } = new List<Return>();
+
+        public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
+
+        public virtual ICollection<UserSession> UserSessions { get; set; } = new List<UserSession>();
+
+        public virtual ICollection<Wishlist> Wishlists { get; set; } = new List<Wishlist>();
+        public virtual ICollection<Customer> Customers { get; set; } = new List<Customer>();
     }
 }

@@ -1,8 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using TradeVibe.API.Dtos;
-using TradeVibe.API.Dtos.Common;
 using TradeVibe.API.Dtos.Products;
 using TradeVibe.API.Models;
 using TradeVibe.API.Services.Interfaces;
@@ -33,27 +30,37 @@ namespace TradeVibe.API.Services
                 .Select(p => new ProductDto
                 {
                     ProductId = p.ProductId,
+                    Sku = p.Sku,
                     Name = p.ProductName,
+                    ShortDescription = p.ShortDescription,
                     Description = p.Description,
                     Price = p.BasePrice,
+                    DiscountPrice = p.DiscountPrice,
                     Stock = p.StockQuantity ?? 0,
-                    Category = p.Category != null ? p.Category.CategoryName : null,
+                    Category = p.Category != null ? p.Category.Name : null,
+                    CategoryId = p.CategoryId,
+                    Brand = p.Brand != null ? p.Brand.BrandName : null,
+                    BrandId = p.BrandId,
+                    Weight = p.Weight,
+                    IsFeatured = p.IsFeatured ?? false,
                     IsActive = p.IsActive ?? false,
                     CreatedAt = p.CreatedAt,
 
-                    Images = p.ProductImages.Select(i => new ProductImageDto
-                    {
-                        ProductImageId = i.ImageId,
-                        ImageUrl = i.ImageUrl,
-                        AltText = i.AltText,
-                        IsPrimary = i.IsPrimary ?? false,
-                        DisplayOrder = i.DisplayOrder ?? 0
-                    }).ToList(),
+                    Images = p.ProductImages
+                        .OrderBy(i => i.DisplayOrder ?? 0)
+                        .Select(i => new ProductImageDto
+                        {
+                            ProductImageId = i.ImageId,
+                            ImageUrl = i.ImageUrl,
+                            AltText = i.AltText,
+                            IsPrimary = i.IsPrimary ?? false,
+                            DisplayOrder = i.DisplayOrder ?? 0
+                        }).ToList(),
 
                     RecentReviews = p.ProductReviews
                         .OrderByDescending(r => r.CreatedAt)
                         .Take(5)
-                        .Select(r => new ProductReviewDto   // ✅ FIXED: was ProductImageDto
+                        .Select(r => new ProductReviewDto
                         {
                             ProductReviewId = r.ReviewId,
                             Rating = r.Rating ?? 0,
@@ -64,6 +71,7 @@ namespace TradeVibe.API.Services
                 })
                 .ToListAsync(ct);
         }
+
         public async Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct = default)
         {
             var p = await _db.Products
@@ -79,29 +87,39 @@ namespace TradeVibe.API.Services
             var dto = new ProductDto
             {
                 ProductId = p.ProductId,
+                Sku = p.Sku,
                 Name = p.ProductName,
+                ShortDescription = p.ShortDescription,
                 Description = p.Description,
                 Price = p.BasePrice,
+                DiscountPrice = p.DiscountPrice,
                 Stock = p.StockQuantity ?? 0,
-                Category = p.Category != null ? p.Category.CategoryName : null,
+                Category = p.Category != null ? p.Category.Name : null,
+                CategoryId = p.CategoryId,
+                Brand = p.Brand != null ? p.Brand.BrandName : null,
+                BrandId = p.BrandId,
+                Weight = p.Weight,
+                IsFeatured = p.IsFeatured ?? false,
                 IsActive = p.IsActive ?? false,
                 CreatedAt = p.CreatedAt,
 
-                Images = p.ProductImages.Select(i => new ProductImageDto
-                {
-                    ProductImageId = i.ImageId,
-                    ImageUrl = i.ImageUrl,
-                    AltText = i.AltText,
-                    IsPrimary = i.IsPrimary ?? false,
-                    DisplayOrder = i.DisplayOrder ?? 0
-                }).ToList(),
+                Images = p.ProductImages
+                        .OrderBy(i => i.DisplayOrder ?? 0)
+                        .Select(i => new ProductImageDto
+                        {
+                            ProductImageId = i.ImageId,
+                            ImageUrl = i.ImageUrl,
+                            AltText = i.AltText,
+                            IsPrimary = i.IsPrimary ?? false,
+                            DisplayOrder = i.DisplayOrder ?? 0
+                        }).ToList(),
 
                 RecentReviews = p.ProductReviews
                         .OrderByDescending(r => r.CreatedAt)
                         .Take(5)
                         .Select(r => new ProductReviewDto
                         {
-                            ProductReviewId = r.ReviewId, // Adjust to your actual DB property
+                            ProductReviewId = r.ReviewId,
                             Rating = r.Rating ?? 0,
                             Title = r.Title,
                             Comment = r.Comment,
@@ -112,8 +130,6 @@ namespace TradeVibe.API.Services
             return dto;
         }
 
-        [HttpPost]
-        [Authorize(Policy = "AdminOnly")]
         public async Task<bool> CreateAsync(CreateProductDto dto, CancellationToken ct = default)
         {
             // Check SKU uniqueness
@@ -124,7 +140,7 @@ namespace TradeVibe.API.Services
 
             // Check category exists
             var categoryExists = await _db.Categories
-                .AnyAsync(c => c.CategoryId == dto.CategoryId, ct);
+                .AnyAsync(c => c.Id == dto.CategoryId, ct);
             if (!categoryExists)
                 throw new ArgumentException($"Category {dto.CategoryId} not found.");
 
@@ -179,11 +195,11 @@ namespace TradeVibe.API.Services
             return product;
         }
 
-        public async Task<Result<bool>> DeleteAsync(int id, CancellationToken ct = default)
+        public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
         {
             var product = await _db.Products.FirstOrDefaultAsync(p => p.ProductId == id, ct);
             if (product is null)
-                return Result<bool>.NotFound($"Product {id} not found.");
+                return false;
 
             // Soft delete
             product.IsActive = false;
@@ -193,7 +209,7 @@ namespace TradeVibe.API.Services
 
             _logger.LogInformation("Soft-deleted product {ProductId}", id);
 
-            return Result<bool>.Ok(true);
+            return true;
         }
 
         public void ApplyTo(UpdateProductDto dto, Product p)
@@ -212,6 +228,172 @@ namespace TradeVibe.API.Services
             if (dto.IsActive is not null) p.IsActive = dto.IsActive;
 
             p.UpdatedAt = DateTime.UtcNow;
+        }
+
+        public List<SearchComboBoxDto> GetSearchComboBoxDtos()
+        {
+            return new List<SearchComboBoxDto>()
+            {
+                new SearchComboBoxDto()
+                {
+                    PropertyTitle = nameof(Product.ProductName),
+                    DisplayName = "Product Name"
+                },
+                new SearchComboBoxDto()
+                {
+                    PropertyTitle = "CategoryName",
+                    DisplayName = "Category Name"
+                },
+                new SearchComboBoxDto()
+                {
+                    PropertyTitle = "SubcategoryName",
+                    DisplayName = "Subcategory Name"
+                }
+            };
+        }
+
+        public List<SearchComboBoxDto> GetOrderByComboBoxDtos()
+        {
+            return new List<SearchComboBoxDto>()
+            {
+                new SearchComboBoxDto()
+                {
+                    PropertyTitle = nameof(Product.ProductName),
+                    DisplayName = "Product Name"
+                },
+                new SearchComboBoxDto()
+                {
+                    PropertyTitle = "SubcategoryName",
+                    DisplayName = "Subcategory Name"
+                },
+                new SearchComboBoxDto()
+                {
+                    PropertyTitle = "CategoryName",
+                    DisplayName = "Category Name"
+                }
+            };
+        }
+
+        public async Task<List<ProductDto>> FilterProductsAsync(
+         string searchString,
+         string? searchProperty,
+         string? sortProperty,
+         decimal? fromPrice,
+         decimal? ToPrice,
+         string? categoryCode,
+         string? subcategoryCode,
+         int? minRating,
+         bool sortAscending = false)
+        {
+
+            var filteredResult = _db.Products.AsQueryable();
+
+            if (!string.IsNullOrEmpty(searchString))
+            {
+
+                switch (searchProperty)
+                {
+                    case nameof(Product.ProductName):
+                        filteredResult = filteredResult.Where(item => item.ProductName.ToLower().Contains(searchString.ToLower()));
+                        break;
+                    case "CategoryName":
+                        filteredResult = filteredResult.Where(item => item.Category.Name.ToLower().Contains(searchString.ToLower()));
+                        break;
+                }
+
+                if (searchProperty == null)
+                {
+                    filteredResult = filteredResult.Where(n =>
+                                n.ProductName.ToLower().Contains(searchString.ToLower()) ||
+                                n.Description.ToLower().Contains(searchString.ToLower()) ||
+                                n.ShortDescription.ToLower().Contains(searchString.ToLower())
+                        )
+                        .AsQueryable();
+                }
+            }
+
+            if (fromPrice.HasValue)
+            {
+                filteredResult = filteredResult.Where(item => item.BasePrice >= fromPrice.Value);
+            }
+
+            if (ToPrice.HasValue)
+            {
+                filteredResult = filteredResult.Where(item => item.BasePrice <= ToPrice.Value);
+            }
+
+            if (!string.IsNullOrEmpty(categoryCode))
+                filteredResult = filteredResult.Where(p => p.ProductCategories.Any(pc => pc.Category.Code == categoryCode && pc.IsActive));
+
+            if (!string.IsNullOrEmpty(subcategoryCode))
+                filteredResult = filteredResult.Where(p => p.ProductCategories.Any(pc => pc.Category.Subcategories.Any(sc => sc.Code.Contains(subcategoryCode) && sc.IsActive == true)));
+
+            if (minRating.HasValue)
+                filteredResult = filteredResult.Where(item => item.ProductReviews.ToList().Sum(r => r.Rating) >= minRating);
+
+
+            if (!string.IsNullOrEmpty(sortProperty))
+            {
+                switch (sortProperty)
+                {
+                    case "CategoryName":
+                        filteredResult = sortAscending ? filteredResult.OrderBy(item => item.ProductCategories.First().Category.Name) : filteredResult.OrderByDescending(item => item.ProductCategories.First().Category.Name);
+                        break;
+                    case nameof(Product.ProductName):
+                        filteredResult = sortAscending ? filteredResult.OrderBy(item => item.ProductName) : filteredResult.OrderByDescending(item => item.ProductName);
+                        break;
+                    case "SubcategoryName":
+                        filteredResult = sortAscending ? filteredResult.OrderBy(item => item.ProductCategories.First().Category.Name) : filteredResult.OrderByDescending(item => item.ProductCategories.First().Category.Name);
+                        break;
+                }
+            }
+            else
+            {
+                filteredResult = filteredResult.OrderByDescending(p => p.ProductReviews.Sum(r => r.Rating));
+            }
+
+            return filteredResult.Select(p => new ProductDto
+            {
+                ProductId = p.ProductId,
+                Sku = p.Sku,
+                Name = p.ProductName,
+                ShortDescription = p.ShortDescription,
+                Description = p.Description,
+                Price = p.BasePrice,
+                DiscountPrice = p.DiscountPrice,
+                Stock = p.StockQuantity ?? 0,
+                Category = p.Category != null ? p.Category.Name : null,
+                CategoryId = p.CategoryId,
+                Brand = p.Brand != null ? p.Brand.BrandName : null,
+                BrandId = p.BrandId,
+                Weight = p.Weight,
+                IsFeatured = p.IsFeatured ?? false,
+                IsActive = p.IsActive ?? false,
+                CreatedAt = p.CreatedAt,
+
+                Images = p.ProductImages
+                        .OrderBy(i => i.DisplayOrder ?? 0)
+                        .Select(i => new ProductImageDto
+                        {
+                            ProductImageId = i.ImageId,
+                            ImageUrl = i.ImageUrl,
+                            AltText = i.AltText,
+                            IsPrimary = i.IsPrimary ?? false,
+                            DisplayOrder = i.DisplayOrder ?? 0
+                        }).ToList(),
+
+                RecentReviews = p.ProductReviews
+                        .OrderByDescending(r => r.CreatedAt)
+                        .Take(5)
+                        .Select(r => new ProductReviewDto
+                        {
+                            ProductReviewId = r.ReviewId,
+                            Rating = r.Rating ?? 0,
+                            Title = r.Title,
+                            Comment = r.Comment,
+                            CreatedAt = r.CreatedAt
+                        }).ToList()
+            }).ToList();
         }
     }
 }

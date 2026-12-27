@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using TradeVibe.Models.Customization;
 
 namespace TradeVibe.API.Models;
 
@@ -7,7 +6,7 @@ public partial class UserRole
 {
     public int UserRoleId { get; set; }
 
-    public int? UserId { get; set; }
+    public string? UserId { get; set; }
 
     public int? RoleId { get; set; }
 
@@ -15,5 +14,5 @@ public partial class UserRole
 
     public virtual Role? Role { get; set; }
 
-    public virtual User? User { get; set; }
+    public virtual ApplicationUser? User { get; set; }
 }

@@ -1,5 +1,4 @@
 ﻿using TradeVibe.API.Dtos;
-using TradeVibe.API.Dtos.Common;
 using TradeVibe.API.Dtos.Products;
 using TradeVibe.API.Models;
 
@@ -13,5 +12,17 @@ public interface IProductService
     Task<bool> CreateAsync(CreateProductDto dto, CancellationToken ct = default);
     Task<Product?> UpdateAsync(int id, UpdateProductDto dto, CancellationToken ct = default);
 
-    Task<Result<bool>> DeleteAsync(int id, CancellationToken ct = default);
+    Task<bool> DeleteAsync(int id, CancellationToken ct = default);
+    List<SearchComboBoxDto> GetSearchComboBoxDtos();
+    List<SearchComboBoxDto> GetOrderByComboBoxDtos();
+    Task<List<ProductDto>> FilterProductsAsync(
+         string searchString,
+         string? searchProperty,
+         string? sortProperty,
+         decimal? fromPrice,
+         decimal? ToPrice,
+         string? categoryCode,
+         string? subcategoryCode,
+         int? minRating,
+         bool sortAscending = false);
 }

@@ -1,37 +1,47 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TradeVibe.API.Models;
 
+[Index("CountryId", Name = "IX_Addresses_CountryId")]
+[Index("CustomerId", Name = "IX_Addresses_CustomerId")]
 public partial class Address : BaseModel
 {
-    public int AddressId { get; set; }
+    public int CustomerId { get; set; }
 
-    public int? UserId { get; set; }
+    public int? CountryId { get; set; }
 
-    public string? AddressType { get; set; }
-
-    public string? FlatNumber { get; set; }
-
-    public string? HouseNumber { get; set; }
-
+    [StringLength(100)]
+    [Unicode(false)]
     public string? Street { get; set; }
 
+    [StringLength(20)]
+    [Unicode(false)]
+    public string? HouseNumber { get; set; }
+
+    [StringLength(20)]
+    [Unicode(false)]
+    public string? FlatNumber { get; set; }
+
+    [StringLength(50)]
+    [Unicode(false)]
     public string? City { get; set; }
 
+    [StringLength(50)]
+    [Unicode(false)]
     public string? State { get; set; }
 
+    [StringLength(10)]
+    [Unicode(false)]
     public string? PostalCode { get; set; }
 
-    public string? Country { get; set; }
 
-    public bool? IsDefault { get; set; }
+    [ForeignKey("CountryId")]
+    [InverseProperty("Addresses")]
+    public virtual Country? Country { get; set; }
 
-    public int? CustomerId { get; set; }
-
-    public virtual ICollection<Order> OrderBillingAddresses { get; set; } = new List<Order>();
-
-    public virtual ICollection<Order> OrderShippingAddresses { get; set; } = new List<Order>();
-
-    public virtual User? User { get; set; }
+    [ForeignKey("CustomerId")]
+    [InverseProperty("Addresses")]
+    public virtual Customer Customer { get; set; } = null!;
 }

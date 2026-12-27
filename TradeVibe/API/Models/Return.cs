@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using TradeVibe.Models.Customization;
 
 namespace TradeVibe.API.Models;
 
@@ -9,7 +8,7 @@ public partial class Return : BaseModel
 
     public int? OrderId { get; set; }
 
-    public int? UserId { get; set; }
+    public string? UserId { get; set; }
 
     public string? Reason { get; set; }
 
@@ -21,5 +20,5 @@ public partial class Return : BaseModel
 
     public virtual Order? Order { get; set; }
 
-    public virtual User? User { get; set; }
+    public virtual ApplicationUser? User { get; set; }
 }

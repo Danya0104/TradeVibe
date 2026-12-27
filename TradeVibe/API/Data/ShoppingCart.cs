@@ -1,7 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using TradeVibe.API.Models;
-using TradeVibe.Data;
 
 namespace TradeVibe.Data
 {
@@ -127,7 +125,7 @@ namespace TradeVibe.Data
             {
                 userCart = new Cart
                 {
-                    UserId = Int32.Parse(userId),
+                    UserId = userId,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };

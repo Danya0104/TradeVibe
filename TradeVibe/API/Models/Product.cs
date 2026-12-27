@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TradeVibe.API.Models;
 
@@ -35,6 +34,12 @@ public partial class Product : BaseModel
 
     public virtual Category? Category { get; set; }
 
+    public int SubcategoryId { get; set; }
+    // Many-to-One: A Product belongs to one Subcategory
+    [ForeignKey("SubcategoryId")]
+    [InverseProperty("Products")]
+    public virtual Subcategory Subcategory { get; set; } = null!;
+
     public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 
     public virtual ICollection<ProductAttribute> ProductAttributes { get; set; } = new List<ProductAttribute>();
@@ -46,6 +51,6 @@ public partial class Product : BaseModel
     public virtual ICollection<ProductVariant> ProductVariants { get; set; } = new List<ProductVariant>();
 
     public virtual ICollection<ProductViewHistory> ProductViewHistories { get; set; } = new List<ProductViewHistory>();
-
+    public virtual ICollection<ProductCategory> ProductCategories { get; set; } = new List<ProductCategory>();
     public virtual ICollection<Wishlist> Wishlists { get; set; } = new List<Wishlist>();
 }

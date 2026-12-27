@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
-using TradeVibe.API.Common;
 using TradeVibe.API.Dtos.Auth;
 using TradeVibe.API.Dtos.Common;
 using TradeVibe.API.Models;
@@ -75,7 +74,7 @@ namespace TradeVibe.API.Services
             customer.Addresses.Add(new Address
             {
                 City = dto.City,
-                Country = country.ToString(),
+                Country = country,
                 State = dto.State,
                 Street = dto.Street,
                 HouseNumber = dto.HouseNumber,

@@ -17,5 +17,8 @@ namespace TradeVibe.API.Models
         public string? CountryCode { get; set; }   // e.g., "US", "PL"
 
         public bool? IsActive { get; set; } = true;
+
+        [InverseProperty("Country")]
+        public virtual ICollection<Address> Addresses { get; set; } = new List<Address>();
     }
 }

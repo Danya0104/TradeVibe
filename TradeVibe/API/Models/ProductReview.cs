@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using TradeVibe.Models.Customization;
 
 namespace TradeVibe.API.Models;
 
@@ -9,7 +8,7 @@ public partial class ProductReview : BaseModel
 
     public int? ProductId { get; set; }
 
-    public int? UserId { get; set; }
+    public string? UserId { get; set; }
 
     public int? Rating { get; set; }
 
@@ -23,5 +22,5 @@ public partial class ProductReview : BaseModel
 
     public virtual Product? Product { get; set; }
 
-    public virtual User? User { get; set; }
+    public virtual ApplicationUser? User { get; set; }
 }

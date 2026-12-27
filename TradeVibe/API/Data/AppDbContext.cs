@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TradeVibe.API.Models;
@@ -46,6 +45,8 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
     public virtual DbSet<Payment> Payments { get; set; }
 
     public virtual DbSet<Product> Products { get; set; }
+    public virtual DbSet<ProductCategory> ProductCategories { get; set; }
+    public virtual DbSet<Subcategory> Subcategories { get; set; }
 
     public virtual DbSet<ProductAttribute> ProductAttributes { get; set; }
 
@@ -59,8 +60,6 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public virtual DbSet<Return> Returns { get; set; }
 
-    public virtual DbSet<Role> Roles { get; set; }
-
     public virtual DbSet<SearchLog> SearchLogs { get; set; }
 
     public virtual DbSet<Setting> Settings { get; set; }
@@ -68,12 +67,6 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
     public virtual DbSet<ShippingMethod> ShippingMethods { get; set; }
 
     public virtual DbSet<Supplier> Suppliers { get; set; }
-
-    public virtual DbSet<User> Users { get; set; }
-
-    public virtual DbSet<UserRole> UserRoles { get; set; }
-
-    public virtual DbSet<UserSession> UserSessions { get; set; }
 
     public virtual DbSet<Wishlist> Wishlists { get; set; }
 
@@ -83,22 +76,33 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<ProductCategory>(entity =>
+        {
+            entity.HasKey(e => new { e.ProductId, e.CategoryId }).HasName("PK__ProductC__159C556D1A2729F4");
+
+            entity.Property(e => e.DateCreated).HasDefaultValueSql("(getdate())");
+
+            entity.HasOne(d => d.Category).WithMany(p => p.ProductCategories)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK__ProductCa__Categ__5535A963");
+
+            entity.HasOne(d => d.Product).WithMany(p => p.ProductCategories)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK__ProductCa__Produ__5441852A");
+        });
+
         modelBuilder.Entity<Address>(entity =>
         {
-            entity.HasKey(e => e.AddressId).HasName("PK__Addresse__091C2AFBA92EF76D");
+            entity.HasKey(e => e.Id).HasName("PK__Addresse__3214EC073E442168");
 
-            entity.Property(e => e.FlatNumber).HasMaxLength(255);
-            entity.Property(e => e.HouseNumber).HasMaxLength(255);
-            entity.Property(e => e.AddressType).HasMaxLength(20);
-            entity.Property(e => e.City).HasMaxLength(100);
-            entity.Property(e => e.Country).HasMaxLength(100);
-            entity.Property(e => e.IsDefault).HasDefaultValue(false);
-            entity.Property(e => e.PostalCode).HasMaxLength(20);
-            entity.Property(e => e.State).HasMaxLength(100);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
 
-            entity.HasOne(d => d.User).WithMany(p => p.Addresses)
-                .HasForeignKey(d => d.UserId)
-                .HasConstraintName("FK__Addresses__UserI__31EC6D26");
+            entity.HasOne(d => d.Country).WithMany(p => p.Addresses)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK__Addresses__Count__03F0984C");
+
+            entity.HasOne(d => d.Customer).WithMany(p => p.Addresses).HasConstraintName("FK__Addresses__Custo__02FC7413");
         });
 
         modelBuilder.Entity<AuditLog>(entity =>
@@ -169,17 +173,10 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<Category>(entity =>
         {
-            entity.HasKey(e => e.CategoryId).HasName("PK__Categori__19093A0BFF844480");
+            entity.HasKey(e => e.Id).HasName("PK__Categori__3214EC078E66F864");
 
-            entity.Property(e => e.CategoryName).HasMaxLength(150);
-            entity.Property(e => e.DisplayOrder).HasDefaultValue(0);
-            entity.Property(e => e.ImageUrl).HasMaxLength(500);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
-            entity.Property(e => e.Slug).HasMaxLength(200);
-
-            entity.HasOne(d => d.ParentCategory).WithMany(p => p.InverseParentCategory)
-                .HasForeignKey(d => d.ParentCategoryId)
-                .HasConstraintName("FK__Categorie__Paren__3A81B327");
         });
 
         modelBuilder.Entity<Country>(e =>
@@ -257,14 +254,6 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.SubTotal).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.TaxAmount).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.TotalAmount).HasColumnType("decimal(18, 2)");
-
-            entity.HasOne(d => d.BillingAddress).WithMany(p => p.OrderBillingAddresses)
-                .HasForeignKey(d => d.BillingAddressId)
-                .HasConstraintName("FK__Orders__BillingA__70DDC3D8");
-
-            entity.HasOne(d => d.ShippingAddress).WithMany(p => p.OrderShippingAddresses)
-                .HasForeignKey(d => d.ShippingAddressId)
-                .HasConstraintName("FK__Orders__Shipping__6FE99F9F");
 
             entity.HasOne(d => d.User).WithMany(p => p.Orders)
                 .HasForeignKey(d => d.UserId)
@@ -348,9 +337,9 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
                 .HasForeignKey(d => d.BrandId)
                 .HasConstraintName("FK__Products__BrandI__440B1D61");
 
-            entity.HasOne(d => d.Category).WithMany(p => p.Products)
-                .HasForeignKey(d => d.CategoryId)
-                .HasConstraintName("FK__Products__Catego__4316F928");
+            entity.HasOne(d => d.Subcategory).WithMany(p => p.Products)
+                .HasForeignKey(d => d.SubcategoryId)
+                .HasConstraintName("FK__Products__SubCatego__4316F928");
         });
 
         modelBuilder.Entity<ProductAttribute>(entity =>
@@ -450,16 +439,6 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
                 .HasConstraintName("FK__Returns__UserId__236943A5");
         });
 
-        modelBuilder.Entity<Role>(entity =>
-        {
-            entity.HasKey(e => e.RoleId).HasName("PK__Roles__8AFACE1A03EB4CC5");
-
-            entity.HasIndex(e => e.RoleName, "UQ__Roles__8A2B6160F877881B").IsUnique();
-
-            entity.Property(e => e.Description).HasMaxLength(255);
-            entity.Property(e => e.RoleName).HasMaxLength(50);
-        });
-
         modelBuilder.Entity<SearchLog>(entity =>
         {
             entity.HasKey(e => e.SearchId).HasName("PK__SearchLo__21C535F40B4C57D6");
@@ -500,53 +479,6 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.SupplierName).HasMaxLength(200);
         });
 
-        modelBuilder.Entity<User>(entity =>
-        {
-            entity.HasKey(e => e.UserId).HasName("PK__Users__1788CC4C2A32D0D4");
-
-            entity.HasIndex(e => e.Email, "UQ__Users__A9D105349F8FC263").IsUnique();
-
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
-            entity.Property(e => e.Email).HasMaxLength(255);
-            entity.Property(e => e.FirstName).HasMaxLength(100);
-            entity.Property(e => e.Gender).HasMaxLength(10);
-            entity.Property(e => e.IsActive).HasDefaultValue(true);
-            entity.Property(e => e.IsEmailVerified).HasDefaultValue(false);
-            entity.Property(e => e.LastName).HasMaxLength(100);
-            entity.Property(e => e.PasswordHash).HasMaxLength(500);
-            entity.Property(e => e.PasswordSalt).HasMaxLength(500);
-            entity.Property(e => e.PhoneNumber).HasMaxLength(20);
-        });
-
-        modelBuilder.Entity<UserRole>(entity =>
-        {
-            entity.HasKey(e => e.UserRoleId).HasName("PK__UserRole__3D978A357BA60C58");
-
-            entity.Property(e => e.AssignedAt).HasDefaultValueSql("(getutcdate())");
-
-            entity.HasOne(d => d.Role).WithMany(p => p.UserRoles)
-                .HasForeignKey(d => d.RoleId)
-                .HasConstraintName("FK__UserRoles__RoleI__2E1BDC42");
-
-            entity.HasOne(d => d.User).WithMany(p => p.UserRoles)
-                .HasForeignKey(d => d.UserId)
-                .HasConstraintName("FK__UserRoles__UserI__2D27B809");
-        });
-
-        modelBuilder.Entity<UserSession>(entity =>
-        {
-            entity.HasKey(e => e.SessionId).HasName("PK__UserSess__C9F4929025C75D6D");
-
-            entity.Property(e => e.SessionId).HasDefaultValueSql("(newid())");
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
-            entity.Property(e => e.DeviceToken).HasMaxLength(500);
-            entity.Property(e => e.DeviceType).HasMaxLength(50);
-            entity.Property(e => e.RefreshToken).HasMaxLength(500);
-
-            entity.HasOne(d => d.User).WithMany(p => p.UserSessions)
-                .HasForeignKey(d => d.UserId)
-                .HasConstraintName("FK__UserSessi__UserI__36B12243");
-        });
 
         modelBuilder.Entity<Wishlist>(entity =>
         {
@@ -562,6 +494,37 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
                 .HasForeignKey(d => d.UserId)
                 .HasConstraintName("FK__Wishlists__UserI__693CA210");
         });
+
+        modelBuilder.Entity<UserSession>(entity =>
+        {
+            entity.HasKey(e => e.SessionId).HasName("PK__UserSessi__C9F4929025C75D6D");
+
+            entity.Property(e => e.SessionId).HasDefaultValueSql("(newid())");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())");
+            entity.Property(e => e.DeviceToken).HasMaxLength(500);
+            entity.Property(e => e.DeviceType).HasMaxLength(50);
+            entity.Property(e => e.RefreshToken).HasMaxLength(500);
+
+            entity.HasOne(d => d.User).WithMany(p => p.UserSessions)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK__UserSessi__UserI__36B12243");
+        });
+
+        // Explicitly configure the primary key for IdentityUserLogin
+        modelBuilder.Entity<IdentityUserLogin<string>>()
+            .HasKey(l => new { l.UserId, l.LoginProvider, l.ProviderKey });
+
+        // Explicitly configure the primary key for IdentityUserRole
+        modelBuilder.Entity<IdentityUserRole<string>>()
+            .HasKey(r => new { r.UserId, r.RoleId });
+
+        // Explicitly configure the primary key for IdentityUserClaim
+        modelBuilder.Entity<IdentityUserClaim<string>>()
+            .HasKey(c => c.Id);
+
+        // Explicitly configure the primary key for IdentityUserToken
+        modelBuilder.Entity<IdentityUserToken<string>>()
+            .HasKey(t => new { t.UserId, t.LoginProvider, t.Name });
 
         OnModelCreatingPartial(modelBuilder);
     }

@@ -1,30 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TradeVibe.API.Models;
 
 public partial class Category : BaseModel
 {
-    public int CategoryId { get; set; }
+    public string Code { get; set; } = null!;
 
-    public int? ParentCategoryId { get; set; }
+    [StringLength(20)]
+    public string Name { get; set; } = null!;
 
-    public string CategoryName { get; set; } = null!;
+    [StringLength(500)]
+    public string About { get; set; } = null!;
 
-    public string? Slug { get; set; }
 
-    public string? ImageUrl { get; set; }
+    [InverseProperty("Category")]
+    public virtual ICollection<ProductCategory> ProductCategories { get; set; } = new List<ProductCategory>();
 
-    public int? DisplayOrder { get; set; }
-
-    public virtual ICollection<Category> InverseParentCategory { get; set; } = new List<Category>();
-
-    public virtual Category? ParentCategory { get; set; }
-
-    public virtual ICollection<Product> Products { get; set; } = new List<Product>();
-
-    public static implicit operator Category?(string? v)
-    {
-        throw new NotImplementedException();
-    }
+    [InverseProperty("Category")]
+    public virtual ICollection<Subcategory> Subcategories { get; set; } = new List<Subcategory>();
 }

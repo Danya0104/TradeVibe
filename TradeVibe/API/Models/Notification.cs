@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using TradeVibe.Models.Customization;
 
 namespace TradeVibe.API.Models;
 
@@ -7,7 +6,7 @@ public partial class Notification
 {
     public int NotificationId { get; set; }
 
-    public int? UserId { get; set; }
+    public string? UserId { get; set; }
 
     public string? Title { get; set; }
 
@@ -17,5 +16,5 @@ public partial class Notification
 
     public bool? IsRead { get; set; }
 
-    public virtual User? User { get; set; }
+    public virtual ApplicationUser? User { get; set; }
 }
