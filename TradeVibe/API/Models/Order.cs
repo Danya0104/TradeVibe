@@ -1,14 +1,10 @@
-﻿using TradeVibe.Models.Customization;
-
-namespace TradeVibe.API.Models;
+﻿namespace TradeVibe.API.Models;
 
 public partial class Order : BaseModel
 {
     public int OrderId { get; set; }
 
     public string OrderNumber { get; set; } = null!;
-
-    public string? UserId { get; set; }
 
     public int? ShippingAddressId { get; set; }
 
@@ -29,6 +25,7 @@ public partial class Order : BaseModel
     public string? PaymentStatus { get; set; }
 
     public string? Notes { get; set; }
+    public string Code { get; set; }
 
     public virtual Address? BillingAddress { get; set; }
 
@@ -39,8 +36,10 @@ public partial class Order : BaseModel
     public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
 
     public virtual ICollection<Return> Returns { get; set; } = new List<Return>();
+    public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
+    public virtual ICollection<OrderCoupon> OrderCoupons { get; set; } = new List<OrderCoupon>();
 
     public virtual Address? ShippingAddress { get; set; }
-
-    public virtual ApplicationUser? User { get; set; }
+    public int CustomerId { get; set; }
+    public virtual Customer Customer { get; set; }
 }

@@ -724,45 +724,163 @@ namespace TradeVibe.Migrations
                     b.ToTable("EmailLogs");
                 });
 
-            modelBuilder.Entity("TradeVibe.API.Models.Notification", b =>
+            modelBuilder.Entity("TradeVibe.API.Models.Invoice", b =>
                 {
-                    b.Property<int>("NotificationId")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateOfIssue")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("(getdate())");
+
+                    b.Property<bool?>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(25)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex(new[] { "CustomerId" }, "IX_Invoice_CustomerId");
+
+                    b.HasIndex(new[] { "PaymentId" }, "IX_Invoice_PaymentId");
+
+                    b.ToTable("Invoice");
+                });
+
+            modelBuilder.Entity("TradeVibe.API.Models.InvoiceItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("BasePricePerUnit")
+                        .HasColumnType("decimal(18, 0)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("(getdate())");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("Discount")
+                        .HasColumnType("float");
+
+                    b.Property<int>("InvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("Quantity")
+                        .HasColumnType("float");
+
+                    b.Property<double>("TaxRate")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id")
+                        .HasName("PK__InvoiceI__3214EC07847050C4");
+
+                    b.HasIndex(new[] { "InvoiceId" }, "IX_InvoiceItem_InvoiceId");
+
+                    b.HasIndex(new[] { "ProductId" }, "IX_InvoiceItem_ProductId");
+
+                    b.ToTable("InvoiceItem");
+                });
+
+            modelBuilder.Entity("TradeVibe.API.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("(getdate())");
 
                     b.Property<int?>("CustomerId")
                         .HasColumnType("int");
 
-                    b.Property<bool?>("IsRead")
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRead")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
                     b.Property<string>("Message")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
-                    b.Property<string>("Title")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("Type")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
-                    b.HasKey("NotificationId")
-                        .HasName("PK__Notifica__20CF2E12FAE98B82");
+                    b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("TradeVibe.API.Models.Order", b =>
@@ -773,15 +891,22 @@ namespace TradeVibe.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderId"));
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<int?>("BillingAddressId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("(getutcdate())");
 
-                    b.Property<int?>("CustomerId")
+                    b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -833,11 +958,10 @@ namespace TradeVibe.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.HasKey("OrderId")
                         .HasName("PK__Orders__C3905BCF73092BE9");
+
+                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("BillingAddressId");
 
@@ -845,12 +969,51 @@ namespace TradeVibe.Migrations
 
                     b.HasIndex("ShippingAddressId");
 
-                    b.HasIndex("UserId");
-
                     b.HasIndex(new[] { "OrderNumber" }, "UQ__Orders__CAC5E74390616A54")
                         .IsUnique();
 
                     b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("TradeVibe.API.Models.OrderCoupon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AppliedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CouponId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("DiscountApplied")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool?>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CouponId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderCoupon");
                 });
 
             modelBuilder.Entity("TradeVibe.API.Models.OrderItem", b =>
@@ -1965,44 +2128,113 @@ namespace TradeVibe.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TradeVibe.API.Models.Invoice", b =>
+                {
+                    b.HasOne("TradeVibe.API.Models.Customer", "Customer")
+                        .WithMany("Invoices")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("TradeVibe.API.Models.Order", "Order")
+                        .WithMany("Invoices")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("TradeVibe.API.Models.Payment", "Payment")
+                        .WithMany("Invoices")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("TradeVibe.API.Models.InvoiceItem", b =>
+                {
+                    b.HasOne("TradeVibe.API.Models.Invoice", "Invoice")
+                        .WithMany("InvoiceItems")
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TradeVibe.API.Models.Product", "Product")
+                        .WithMany("InvoiceItems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Invoice");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("TradeVibe.API.Models.Notification", b =>
                 {
-                    b.HasOne("TradeVibe.API.Models.Customer", null)
+                    b.HasOne("TradeVibe.API.Models.Customer", "Customer")
                         .WithMany("Notifications")
-                        .HasForeignKey("CustomerId");
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("TradeVibe.Models.Customization.ApplicationUser", "User")
                         .WithMany("Notifications")
                         .HasForeignKey("UserId")
-                        .HasConstraintName("FK__Notificat__UserI__0A9D95DB");
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Customer");
 
                     b.Navigation("User");
                 });
 
             modelBuilder.Entity("TradeVibe.API.Models.Order", b =>
                 {
+                    b.HasOne("TradeVibe.Models.Customization.ApplicationUser", null)
+                        .WithMany("Orders")
+                        .HasForeignKey("ApplicationUserId");
+
                     b.HasOne("TradeVibe.API.Models.Address", "BillingAddress")
                         .WithMany()
                         .HasForeignKey("BillingAddressId");
 
-                    b.HasOne("TradeVibe.API.Models.Customer", null)
+                    b.HasOne("TradeVibe.API.Models.Customer", "Customer")
                         .WithMany("Orders")
-                        .HasForeignKey("CustomerId");
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK__Orders__CustomerId__6EF57B66");
 
                     b.HasOne("TradeVibe.API.Models.Address", "ShippingAddress")
                         .WithMany()
                         .HasForeignKey("ShippingAddressId");
 
-                    b.HasOne("TradeVibe.Models.Customization.ApplicationUser", "User")
-                        .WithMany("Orders")
-                        .HasForeignKey("UserId")
-                        .HasConstraintName("FK__Orders__UserId__6EF57B66");
-
                     b.Navigation("BillingAddress");
 
-                    b.Navigation("ShippingAddress");
+                    b.Navigation("Customer");
 
-                    b.Navigation("User");
+                    b.Navigation("ShippingAddress");
+                });
+
+            modelBuilder.Entity("TradeVibe.API.Models.OrderCoupon", b =>
+                {
+                    b.HasOne("TradeVibe.API.Models.Coupon", "Coupon")
+                        .WithMany()
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TradeVibe.API.Models.Order", "Order")
+                        .WithMany("OrderCoupons")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Coupon");
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("TradeVibe.API.Models.OrderItem", b =>
@@ -2256,6 +2488,8 @@ namespace TradeVibe.Migrations
                 {
                     b.Navigation("Addresses");
 
+                    b.Navigation("Invoices");
+
                     b.Navigation("Notifications");
 
                     b.Navigation("Orders");
@@ -2265,8 +2499,17 @@ namespace TradeVibe.Migrations
                     b.Navigation("Wishlists");
                 });
 
+            modelBuilder.Entity("TradeVibe.API.Models.Invoice", b =>
+                {
+                    b.Navigation("InvoiceItems");
+                });
+
             modelBuilder.Entity("TradeVibe.API.Models.Order", b =>
                 {
+                    b.Navigation("Invoices");
+
+                    b.Navigation("OrderCoupons");
+
                     b.Navigation("OrderItems");
 
                     b.Navigation("OrderStatusHistories");
@@ -2276,9 +2519,16 @@ namespace TradeVibe.Migrations
                     b.Navigation("Returns");
                 });
 
+            modelBuilder.Entity("TradeVibe.API.Models.Payment", b =>
+                {
+                    b.Navigation("Invoices");
+                });
+
             modelBuilder.Entity("TradeVibe.API.Models.Product", b =>
                 {
                     b.Navigation("CartItems");
+
+                    b.Navigation("InvoiceItems");
 
                     b.Navigation("OrderItems");
 

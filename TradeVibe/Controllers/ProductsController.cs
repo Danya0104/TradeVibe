@@ -28,12 +28,10 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
-    /// <summary>Public endpoint — no auth required.</summary>
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> GetAll() => Ok(_productService.GetActiveAsync());
 
-    /// <summary>Admin-only — create product.</summary>c
     [HttpPost]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Create([FromBody] CreateProductDto product)
@@ -50,7 +48,7 @@ public class ProductsController : ControllerBase
         return Created();
     }
 
-    [HttpPost]
+    [HttpPut]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateProductDto product)
     {
@@ -62,7 +60,7 @@ public class ProductsController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost]
+    [HttpDelete]
     [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> Delete(int id)
     {

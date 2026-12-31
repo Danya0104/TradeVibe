@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace TradeVibe.API.Models;
+﻿namespace TradeVibe.API.Models;
 
 public partial class Payment : BaseModel
 {
@@ -22,4 +19,7 @@ public partial class Payment : BaseModel
     public DateTime? PaidAt { get; set; }
 
     public virtual Order? Order { get; set; }
+
+    public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
+
 }

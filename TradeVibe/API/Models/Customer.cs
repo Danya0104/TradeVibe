@@ -18,7 +18,7 @@ namespace TradeVibe.API.Models
 
         public virtual ICollection<Address> Addresses { get; set; } = new List<Address>();
 
-        //public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
+        public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
 
         public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
 

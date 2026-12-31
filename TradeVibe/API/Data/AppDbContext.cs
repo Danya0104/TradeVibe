@@ -27,6 +27,9 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
     public virtual DbSet<Cart> Carts { get; set; }
 
     public virtual DbSet<CartItem> CartItems { get; set; }
+    public virtual DbSet<Invoice> Invoices { get; set; }
+
+    public virtual DbSet<InvoiceItem> InvoiceItems { get; set; }
 
     public virtual DbSet<Category> Categories { get; set; }
     public virtual DbSet<Country> Countries { get; set; }
@@ -76,6 +79,64 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Invoice>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.DeletedAt).HasDefaultValueSql("(getdate())");
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+
+            entity.Property(e => e.Number)
+                .HasMaxLength(25)
+                .IsUnicode(false);
+
+            entity.Property(e => e.DateOfIssue)
+                .HasColumnType("datetime");
+
+            entity.HasIndex(e => e.CustomerId);
+            entity.HasIndex(e => e.PaymentId);
+
+            // CRITICAL: Use DeleteBehavior.NoAction or Restrict for ALL
+            entity.HasOne(e => e.Customer)
+                .WithMany(e => e.Invoices)
+                .HasForeignKey(e => e.CustomerId)
+                .OnDelete(DeleteBehavior.NoAction);  // Changed from Restrict
+
+            entity.HasOne(e => e.Payment)
+                .WithMany(e => e.Invoices)
+                .HasForeignKey(e => e.PaymentId)
+                .OnDelete(DeleteBehavior.NoAction);  // Changed from SetNull
+
+            entity.HasOne(e => e.Order)
+                .WithMany(e => e.Invoices)
+                .HasForeignKey(e => e.OrderId)
+                .OnDelete(DeleteBehavior.NoAction);  // Changed from Restrict
+
+            // This is fine - InvoiceItem is a child
+            entity.HasMany(e => e.InvoiceItems)
+                .WithOne(e => e.Invoice)
+                .HasForeignKey(e => e.InvoiceId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<InvoiceItem>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__InvoiceI__3214EC07847050C4");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+
+            entity.HasOne(e => e.Invoice)
+                .WithMany(e => e.InvoiceItems)
+                .HasForeignKey(e => e.InvoiceId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Product)
+                .WithMany(e => e.InvoiceItems)
+                .HasForeignKey(e => e.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<ProductCategory>(entity =>
         {
             entity.HasKey(e => new { e.ProductId, e.CategoryId }).HasName("PK__ProductC__159C556D1A2729F4");
@@ -224,17 +285,31 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<Notification>(entity =>
         {
-            entity.HasKey(e => e.NotificationId).HasName("PK__Notifica__20CF2E12FAE98B82");
+            entity.ToTable("Notifications");
 
-            entity.Property(e => e.IsRead).HasDefaultValue(false);
-            entity.Property(e => e.Message).HasMaxLength(1000);
-            entity.Property(e => e.Title).HasMaxLength(200);
-            entity.Property(e => e.Type).HasMaxLength(50);
+            entity.HasKey(e => e.Id);
 
-            entity.HasOne(d => d.User).WithMany(p => p.Notifications)
-                .HasForeignKey(d => d.UserId)
-                .HasConstraintName("FK__Notificat__UserI__0A9D95DB");
+            entity.Property(e => e.Message)
+                .HasMaxLength(500)
+                .IsRequired();
+
+            entity.Property(e => e.IsRead)
+                .HasDefaultValue(false);
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("(getdate())");
+
+            entity.HasOne(e => e.Customer)
+                .WithMany(c => c.Notifications)
+                .HasForeignKey(e => e.CustomerId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.User)
+                .WithMany(u => u.Notifications)
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
         });
+
 
         modelBuilder.Entity<Order>(entity =>
         {
@@ -255,9 +330,9 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.TaxAmount).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.TotalAmount).HasColumnType("decimal(18, 2)");
 
-            entity.HasOne(d => d.User).WithMany(p => p.Orders)
-                .HasForeignKey(d => d.UserId)
-                .HasConstraintName("FK__Orders__UserId__6EF57B66");
+            entity.HasOne(d => d.Customer).WithMany(p => p.Orders)
+                .HasForeignKey(d => d.CustomerId)
+                .HasConstraintName("FK__Orders__CustomerId__6EF57B66");
         });
 
         modelBuilder.Entity<OrderItem>(entity =>
